@@ -23,6 +23,25 @@ releases:
       - type: new
         modules: [ede]
         text: "[`module.createGuidedDesign`](../../v4/sdk/src/workflows/3p/module-workflow/classes/module-workflow.md#createguideddesign) module that launches a guided design creation flow in EDE."
+        code: |
+          test code
+          import "./style.css";
+
+          // Importing theme and typography styles from Spectrum Web Components
+          import "@spectrum-web-components/styles/typography.css";
+          import "@spectrum-web-components/theme/express/theme-light.js";
+          import "@spectrum-web-components/theme/express/scale-medium.js";
+          import "@spectrum-web-components/theme/sp-theme.js";
+
+          # Importing Spectrum Web Components
+          import "@spectrum-web-components/button/sp-button.js";
+          import "@spectrum-web-components/button-group/sp-button-group.js";
+          import "@spectrum-web-components/divider/sp-divider.js";
+
+          // Importing the Adobe Express Embed SDK
+          await import("https://cc-embed.adobe.com/sdk/v4/CCEverywhere.js");
+          console.log("CCEverywhere loaded", window.CCEverywhere);
+
           
   - version: 4.57.22
     date: 2026-10-08
