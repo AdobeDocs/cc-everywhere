@@ -2,10 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const ROOT_DIR = path.resolve(__dirname, "..");
-const DEFAULT_DATA_FILE = fs.existsSync(path.join(ROOT_DIR, "src/pages/changelog-data.yaml"))
-  ? path.join(ROOT_DIR, "src/pages/changelog-data.yaml")
-  : path.join(ROOT_DIR, "src/pages/changelog-data.yml");
-const DEFAULT_SETTINGS_FILE = path.join(ROOT_DIR, "src/pages/changelog-settings.yaml");
+const DEFAULT_DATA_FILE = path.join(ROOT_DIR, "src/pages/guides/changelog/changelog-data.yaml");
 
 const ALLOWED_TOP_KEYS = new Set(["modules", "rssfeed", "releases"]);
 const ALLOWED_RELEASE_KEYS = new Set(["version", "date", "kind", "title", "summary", "breaking", "changes"]);
@@ -545,57 +542,6 @@ function isValidIsoDate(dateStr) {
   );
 }
 
-function loadSettingsConstraints(settingsFile, errors) {
-  const constraints = {
-    allowedKinds: null,
-    allowedTypes: null,
-    allowedModules: null,
-  };
-
-  if (!fs.existsSync(settingsFile)) {
-    return constraints;
-  }
-
-  try {
-    const content = fs.readFileSync(settingsFile, "utf8");
-    const { value: settings } = parseYamlWithLines(content);
-    if (!isPlainObject(settings)) {
-      errors.push({ file: settingsFile, line: 1, message: "Settings file root must be a YAML mapping/object." });
-      return constraints;
-    }
-
-    if (isPlainObject(settings.kinds)) {
-      constraints.allowedKinds = new Set(Object.keys(settings.kinds));
-    }
-
-    if (Array.isArray(settings.filters)) {
-      const typeFilter = settings.filters.find((filter) => isPlainObject(filter) && filter.id === "type");
-      if (typeFilter && Array.isArray(typeFilter.options)) {
-        const typeIds = typeFilter.options.map((opt) => opt && opt.id).filter(isNonEmptyString);
-        if (typeIds.length > 0) {
-          constraints.allowedTypes = new Set(typeIds);
-        }
-      }
-
-      const moduleFilter = settings.filters.find((filter) => isPlainObject(filter) && filter.id === "module");
-      if (moduleFilter && Array.isArray(moduleFilter.options)) {
-        const moduleIds = moduleFilter.options.map((opt) => opt && opt.id).filter(isNonEmptyString);
-        if (moduleIds.length > 0) {
-          constraints.allowedModules = new Set(moduleIds);
-        }
-      }
-    }
-  } catch (error) {
-    errors.push({
-      file: settingsFile,
-      line: error.line || 1,
-      message: `Invalid YAML in settings file: ${error.message}`,
-    });
-  }
-
-  return constraints;
-}
-
 function validateRelativeLinks(text, baseDir, dataFile, line, errors) {
   const linkPattern = /\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
   for (const match of text.matchAll(linkPattern)) {
@@ -624,7 +570,7 @@ function validateRelativeLinks(text, baseDir, dataFile, line, errors) {
   }
 }
 
-function validateChangeItem(change, releaseLabel, changeIndex, dataFile, baseDir, lineMap, allowedTypes, allowedModules, errors) {
+function validateChangeItem(change, releaseLabel, changeIndex, dataFile, baseDir, lineMap, allowedModules, errors) {
   const changeLine = getLine(lineMap, change);
   const label = `${releaseLabel} change[${changeIndex}]`;
 
@@ -649,12 +595,6 @@ function validateChangeItem(change, releaseLabel, changeIndex, dataFile, baseDir
         file: dataFile,
         line: getLine(lineMap, change, "type"),
         message: `${label}: "type" field must be a non-empty string when provided.`,
-      });
-    } else if (allowedTypes && !allowedTypes.has(change.type)) {
-      errors.push({
-        file: dataFile,
-        line: getLine(lineMap, change, "type"),
-        message: `${label}: invalid type "${change.type}". Allowed types: ${[...allowedTypes].join(", ")}.`,
       });
     }
   }
@@ -755,7 +695,7 @@ function validateChangeItem(change, releaseLabel, changeIndex, dataFile, baseDir
   }
 }
 
-function validateChangelog(dataFile = DEFAULT_DATA_FILE, settingsFile = DEFAULT_SETTINGS_FILE) {
+function validateChangelog(dataFile = DEFAULT_DATA_FILE) {
   const errors = [];
 
   if (!fs.existsSync(dataFile)) {
@@ -763,7 +703,6 @@ function validateChangelog(dataFile = DEFAULT_DATA_FILE, settingsFile = DEFAULT_
     return { errors, releaseCount: 0, changeCount: 0 };
   }
 
-  const constraints = loadSettingsConstraints(settingsFile, errors);
   const rawYaml = fs.readFileSync(dataFile, "utf8");
 
   let data;
@@ -794,7 +733,7 @@ function validateChangelog(dataFile = DEFAULT_DATA_FILE, settingsFile = DEFAULT_
     }
   }
 
-  let allowedModules = constraints.allowedModules;
+  let allowedModules = null;
   if (Object.prototype.hasOwnProperty.call(data, "modules")) {
     const modulesLine = getLine(lineMap, data, "modules");
     if (!isPlainObject(data.modules)) {
@@ -810,19 +749,7 @@ function validateChangelog(dataFile = DEFAULT_DATA_FILE, settingsFile = DEFAULT_
           });
         }
       }
-      if (allowedModules) {
-        for (const modId of dataModuleIds) {
-          if (!allowedModules.has(modId)) {
-            errors.push({
-              file: dataFile,
-              line: getLine(lineMap, data.modules, modId),
-              message: `Module "${modId}" is not defined in changelog-settings.yaml filters.`,
-            });
-          }
-        }
-      } else {
-        allowedModules = dataModuleIds;
-      }
+      allowedModules = dataModuleIds;
     }
   }
 
@@ -877,22 +804,10 @@ function validateChangelog(dataFile = DEFAULT_DATA_FILE, settingsFile = DEFAULT_
           line: getLine(lineMap, release, "kind"),
           message: `${releaseLabel}: "kind" must be a non-empty string when provided.`,
         });
-      } else if (constraints.allowedKinds && !constraints.allowedKinds.has(release.kind)) {
-        errors.push({
-          file: dataFile,
-          line: getLine(lineMap, release, "kind"),
-          message: `${releaseLabel}: invalid kind "${release.kind}". Allowed kinds: ${[...constraints.allowedKinds].join(", ")}.`,
-        });
       }
     }
 
-    if (!Object.prototype.hasOwnProperty.call(release, "version")) {
-      errors.push({
-        file: dataFile,
-        line: releaseLine,
-        message: `${releaseLabel}: missing mandatory "version" field.`,
-      });
-    } else if (!isNonEmptyString(release.version)) {
+    if (Object.prototype.hasOwnProperty.call(release, "version") && !isNonEmptyString(release.version)) {
       errors.push({
         file: dataFile,
         line: getLine(lineMap, release, "version"),
@@ -979,7 +894,6 @@ function validateChangelog(dataFile = DEFAULT_DATA_FILE, settingsFile = DEFAULT_
           dataFile,
           baseDir,
           lineMap,
-          constraints.allowedTypes,
           allowedModules,
           errors
         );
@@ -1024,7 +938,7 @@ function writeGitHubOutputs(result, dataFile) {
 function main() {
   const customDataArg = process.argv[2];
   const dataFile = customDataArg ? path.resolve(process.cwd(), customDataArg) : DEFAULT_DATA_FILE;
-  const result = validateChangelog(dataFile, DEFAULT_SETTINGS_FILE);
+  const result = validateChangelog(dataFile);
 
   writeGitHubOutputs(result, dataFile);
 

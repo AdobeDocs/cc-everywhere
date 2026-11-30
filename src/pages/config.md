@@ -50,7 +50,7 @@
         - [Mobile Web](/guides/tutorials/mobile-web.md)
     - [Submission and review](/guides/review/index.md)
     - [Changelog](/guides/changelog/index.md)
-    - [Test Changelog](/guides/changelog/changelog-data.yaml)
+    - [Test Changelog](/guides/changelog/changelog-comp.md)
     - [Troubleshooting](/guides/troubleshooting/faq/index.md)
         - [Adobe Express is not available](/guides/troubleshooting/express-unavailable-error.md)
         - [FAQ](/guides/troubleshooting/faq/index.md)

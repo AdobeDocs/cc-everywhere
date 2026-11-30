@@ -21,7 +21,7 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
         run: |
-          git diff --name-only "origin/${BASE_REF}...HEAD" | grep -E '^(src/pages/guides/changelog/(changelog-data|changelog-settings)\.yaml|scripts/validate-changelog\.js|\.github/workflows/validate-changelog\.yml)$' \
+          git diff --name-only "origin/${BASE_REF}...HEAD" | grep -E '^(src/pages/guides/changelog/changelog-data\.ya?ml|scripts/validate-changelog\.js|\.github/workflows/validate-changelog\.yml)$' \
             && echo "changed=true" >> $GITHUB_OUTPUT \
             || echo "changed=false" >> $GITHUB_OUTPUT
 
