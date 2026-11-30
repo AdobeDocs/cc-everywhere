@@ -1,0 +1,36 @@
+---
+name: Validate Changelog
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  validate-changelog:
+    name: Validate changelog-data.yaml
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Check for changelog changes
+        id: changes
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git diff --name-only "origin/${BASE_REF}...HEAD" | grep -E '^(src/pages/guides/changelog/(changelog-data|changelog-settings)\.yaml|scripts/validate-changelog\.js|\.github/workflows/validate-changelog\.yml)$' \
+            && echo "changed=true" >> $GITHUB_OUTPUT \
+            || echo "changed=false" >> $GITHUB_OUTPUT
+
+      - name: Setup Node.js
+        if: github.event_name == 'workflow_dispatch' || steps.changes.outputs.changed == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Validate changelog-data.yaml
+        if: github.event_name == 'workflow_dispatch' || steps.changes.outputs.changed == 'true'
+        run: node scripts/validate-changelog.js
