@@ -22,26 +22,7 @@ releases:
     changes:
       - type: new
         modules: [ede]
-        text: "[`module.createGuidedDesign`](../../v4/sdk/src/workflows/3p/module-workflow/classes/module-workflow.md#createguideddesign) module that launches a guided design creation flow in EDE."
-        code: |
-          test code
-          import "./style.css";
-
-          // Importing theme and typography styles from Spectrum Web Components
-          import "@spectrum-web-components/styles/typography.css";
-          import "@spectrum-web-components/theme/express/theme-light.js";
-          import "@spectrum-web-components/theme/express/scale-medium.js";
-          import "@spectrum-web-components/theme/sp-theme.js";
-
-          # Importing Spectrum Web Components
-          import "@spectrum-web-components/button/sp-button.js";
-          import "@spectrum-web-components/button-group/sp-button-group.js";
-          import "@spectrum-web-components/divider/sp-divider.js";
-
-          // Importing the Adobe Express Embed SDK
-          await import("https://cc-embed.adobe.com/sdk/v4/CCEverywhere.js");
-          console.log("CCEverywhere loaded", window.CCEverywhere);
-
+        text: "[`module.createGuidedDesign`](../../v4/sdk/src/workflows/3p/module-workflow/classes/module-workflow.md#createguideddesign) module that launches a guided design creation flow in EDE.[roottestpath](/guides/concepts/ede.md)[root-already-have-pathprefix-testpath](/express/embed-sdk/docs/guides/concepts/ede.md)[folder-testpath](/guides/index.md#overview)[relative-testpath](../concepts/ede.md)[absolute-testpath](https://developer.adobe.com/guides/concepts/ede.md)[external-testpath](https://github.com/AdobeDocs/cc-everywhere/blob/main/README.md)"
           
   - version: 4.57.22
     date: 2026-10-08
