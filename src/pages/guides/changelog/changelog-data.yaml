@@ -22,7 +22,14 @@ releases:
     changes:
       - type: new
         modules: [ede]
-        text: "[`module.createGuidedDesign`](../../v4/sdk/src/workflows/3p/module-workflow/classes/module-workflow.md#createguideddesign) module that launches a guided design creation flow in EDE.[roottestpath](/guides/concepts/ede.md)[root-already-have-pathprefix-testpath](/express/embed-sdk/docs/guides/concepts/ede.md)[folder-testpath](/guides/index.md#overview)[relative-testpath](../concepts/ede.md)[absolute-testpath](https://developer.adobe.com/guides/concepts/ede.md)[external-testpath](https://github.com/AdobeDocs/cc-everywhere/blob/main/README.md)"
+        text: "[`module.createGuidedDesign`](../../v4/sdk/src/workflows/3p/module-workflow/classes/module-workflow.md#createguideddesign) module that launches a guided design creation flow in EDE."
+        list: |
+          [roottestpath](/guides/concepts/ede.md)
+          [root-already-have-pathprefix-testpath](/express/embed-sdk/docs/guides/concepts/ede.md)
+          [folder-testpath](/guides/index.md#overview)
+          [relative-testpath](../concepts/ede.md)
+          [absolute-testpath](https://developer.adobe.com/guides/concepts/ede.md)
+          [external-testpath](https://github.com/AdobeDocs/cc-everywhere/blob/main/README.md)
         code: |
           test code
           import "./style.css";
