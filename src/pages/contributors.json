@@ -1,7 +1,7 @@
 {
-  "total": 595,
+  "total": 597,
   "offset": 0,
-  "limit": 595,
+  "limit": 597,
   "data": [
     {
       "page": "/config",
@@ -11,7 +11,7 @@
         "https://avatars.githubusercontent.com/u/270928274?v=4",
         "https://avatars.githubusercontent.com/u/14320591?v=4"
       ],
-      "lastUpdated": "10/21/2026"
+      "lastUpdated": "11/26/2026"
     },
     {
       "page": "/guides/",
@@ -30,7 +30,7 @@
         "https://avatars.githubusercontent.com/u/270928274?v=4",
         "https://avatars.githubusercontent.com/u/77717258?v=4"
       ],
-      "lastUpdated": "11/16/2026"
+      "lastUpdated": "11/20/2026"
     },
     {
       "page": "/guides/concepts/appconfig",
@@ -165,6 +165,13 @@
       "lastUpdated": "2/11/2026"
     },
     {
+      "page": "/guides/custom/assets-migration-api",
+      "avatars": [
+        "https://avatars.githubusercontent.com/u/5939127?v=4"
+      ],
+      "lastUpdated": "12/9/2026"
+    },
+    {
       "page": "/guides/custom/mobile-sdk-wishes-and-greetings",
       "avatars": [
         "https://avatars.githubusercontent.com/u/5939127?v=4"
@@ -259,7 +266,14 @@
         "https://avatars.githubusercontent.com/u/113968869?v=4",
         "https://avatars.githubusercontent.com/u/77717258?v=4"
       ],
-      "lastUpdated": "9/18/2026"
+      "lastUpdated": "11/26/2026"
+    },
+    {
+      "page": "/guides/tutorials/client-auth-provider",
+      "avatars": [
+        "https://avatars.githubusercontent.com/u/5939127?v=4"
+      ],
+      "lastUpdated": "11/26/2026"
     },
     {
       "page": "/guides/tutorials/edit-image",
