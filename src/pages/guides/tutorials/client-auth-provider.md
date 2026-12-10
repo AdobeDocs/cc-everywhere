@@ -7,6 +7,7 @@ keywords:
   - ClientAuthDetails
   - useClientAuth
   - Generative Credits
+  - Centralized Generative Credits
 title: Embed SDK Centralized Generative Credits tutorial
 description: Learn how to implement Partner Auth in the Adobe Express Embed SDK to centralize generative AI usage metering.
 contributors:
@@ -19,14 +20,14 @@ Learn how to implement Partner Auth in the Adobe Express Embed SDK to centralize
 
 ## How Partner Auth changes metering
 
-When users of your integration use AI features that consume Generative Credits (for example, Generate Image, or Replace Object), the authentication model determines whose credits are used. By default, each user draws from their own monthly quota, which differs depending on whether they have a free or paid subscription plan.
+When users of your integration use AI features that consume Generative Credits (for example, Generate Image, or Replace Object), the authentication model determines whose credits are consumed. By default, each user draws from their own monthly quota, which differs depending on whether they have a free or paid subscription plan.
 
 With Partner Auth, the integration uses a client-based authentication model: usage draws from the partner's centralized Generative Credits budget, and not from the individual user's quota.
 
-| Authentication model                       | Adobe ID sign-in                                                                                         | Generative Credits used                            |
-| ------------------------------------------ | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| Standard user-based authentication         | Each user signs in with their Adobe ID.                                                                  | Each user draws from their own monthly quota.      |
-| Partner Auth (client-based authentication) | After Adobe enables Partner Auth for the integration, users may optionally not sign in with an Adobe ID. | Usage draws from the partner's centralized budget. |
+| Authentication model                       | Adobe ID sign-in                                                                                     | Generative Credits used                            |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| Standard user-based authentication         | Each user signs in with their Adobe ID.                                                              | Each user draws from their own monthly quota.      |
+| Partner Auth (client-based authentication) | After Adobe enables Partner Auth for the integration, users may optionally sign in with an Adobe ID. | Usage draws from the partner's centralized budget. |
 
 <InlineAlert slots="text" variant="warning"/>
 
@@ -43,7 +44,7 @@ Implementing Partner Auth involves two parts: a **backend**, which mints and cac
 
 ## Prerequisites
 
-In this tutorial, you'll run a sample that adds Partner Auth to a Generate Image experience. You'll follow the token from your backend to the SDK and confirm that launching the module triggers a token request. For details on the image generation UI, customization, and export behavior, see the [Generate Image tutorial](./generate-image.md).
+In this tutorial, you'll run a sample that adds Partner Auth to a Generate Image experience. You'll follow the token from your backend to the SDK and confirm that launching the module triggers a token request. Details on the image generation UI, customization, and export behavior are out of scope for this guide—see the [Generate Image tutorial](./generate-image.md).
 
 <InlineAlert variant="info" slots="text" />
 
@@ -101,13 +102,11 @@ You can access the sample project browsing to the URL `https://localhost:5555/`.
 
 ## 2. Exchange and cache the IMS token on your server
 
-You start at the server and work back to the launch button. At runtime, the order is reversed: the page registers the provider first, then your click opens the module and sets the token request in motion.
-
-Open `server/server.js`. After the module loads, the SDK calls your provider, and Vite forwards the provider's `GET /api/token` to the Node.js server. With an empty cache, the handler uses the `client_credentials` grant to exchange its server-side credentials for an Adobe IMS access token.
+At runtime, the page registers the provider, then the Generate Image button click opens the module and sets the token request in motion. After the module loads, the SDK calls your provider, and Vite forwards the provider's `GET /api/token` to the Node.js server—see the file in `server/server.js`. With an empty cache, the handler uses the `client_credentials` grant to exchange its server-side credentials for an Adobe IMS access token.
 
 <InlineAlert slots="text" variant="warning" />
 
-`expires_in` needs to be converted from seconds to milliseconds and should report the token’s expiration time, capped at four minutes from the start of the exchange.
+`expires_in` needs to be **converted from seconds to milliseconds** and should report the token’s expiration time, capped at four minutes from the start of the exchange.
 
 The handler sends JSON back to your provider in the shape of [`ClientAuthDetails`](../../v4/shared/src/types/client-authentication-types/interfaces/client-auth-details.md#properties). All three fields are required:
 
@@ -120,6 +119,10 @@ The handler sends JSON back to your provider in the shape of [`ClientAuthDetails
 Follow the handler's call to `getDetails()` to see how it gets that response:
 
 &lt;!-- atlas-snippet: server-token-endpoint --&gt;
+
+<CodeBlock slots="heading, code" repeat="1"/>
+
+#### server/server.js
 
 ```js-data-line="25-32,48-50,56-63"
 import { createServer } from "node:http";
@@ -224,7 +227,7 @@ if (import.meta.main) {
 
 Reuse an issued token instead of requesting a new one for every `/api/token` call. On each later request, the sample returns its in-memory cached response if more than 45 seconds remain before the reported expiry. Otherwise, it requests a fresh token, sharing one IMS exchange across concurrent requests. If that exchange fails or times out, the handler returns a generic HTTP `503` without exposing IMS details or retrying within the request. Please note, the cache, 45-second margin, and four-minute cap are sample choices, not SDK requirements.
 
-<InlineAlert slots="text" variant="hearer, info"/>
+<InlineAlert slots="header, text" variant="info"/>
 
 #### Token Expiry
 
@@ -237,6 +240,10 @@ When the Generate Image module finishes loading, the SDK calls `clientAuthProvid
 On each call, your provider fetches the same-origin `/api/token` route. Vite proxies that request to the server from step 2 at `127.0.0.1:3000`. Follow the callback from the fetch to either the three returned fields or an error that leaves out the response body:
 
 &lt;!-- atlas-snippet: browser-client-auth-provider --&gt;
+
+<CodeBlock slots="heading, code" repeat="1"/>
+
+#### client-auth-provider.js
 
 ```js-data-line="2,16"
 export async function clientAuthProvider() {
@@ -258,11 +265,11 @@ export async function clientAuthProvider() {
 }
 ```
 
-The SDK validates the details before handing them to the module. It rejects a reported expiry at or before its current time or more than five minutes ahead. When Adobe has enabled Partner Auth for your integration, the module uses the token for generative features, with usage metered to the partner.
+The SDK validates the details before handing them to the module: it rejects a reported expiry at, or before, its current time or more than five minutes ahead. As soon as Adobe enables Partner Auth for your integration, the module starts using the token for generative features, with usage metered to your partner's budget.
 
-With the module open, the SDK calls your provider again about 30 seconds before the reported expiry. If that token is still in the sample server's cache, the request falls inside the server's 45-second cache margin, so the server exchanges with IMS for a fresh token instead of reusing the expiring one.
+While the module is open, the SDK calls your provider again about 30 seconds before the reported expiry. If that token is still in the sample server's cache, the request falls inside the server's 45-second cache margin, so the server exchanges with IMS for a fresh token instead of reusing the expiring one.
 
-If the provider throws, rejects, or returns invalid details, the SDK reports `CLIENT_AUTH_PROVIDER_ERROR`. After a failed scheduled refresh, the SDK waits one minute before retrying and stops the refresh loop after three consecutive failures.
+If the provider throws, rejects, or returns invalid details, the SDK reports `CLIENT_AUTH_PROVIDER_ERROR`; after a failed scheduled refresh, the SDK waits one minute before retrying and stops the refresh loop after three consecutive failures.
 
 ## 4. Register the provider with the SDK
 
@@ -270,7 +277,38 @@ On page load, `src/main.js` builds `hostInfo` from your browser settings, loads 
 
 &lt;!-- atlas-snippet: initialize-client-auth --&gt;
 
-```js-data-line="8-9"
+<CodeBlock slots="heading, code" repeat="2"/>
+
+### main.js
+
+```js-data-line="20"
+// other import statements...
+
+import { initializeClientAuth } from "./initialize-client-auth.js";
+import { bindTextToImage } from "./launch-text-to-image.js";
+
+// other selectors...
+const status = document.querySelector("#status");
+
+async function start() {
+  const hostInfo = {
+    clientId: import.meta.env.VITE_API_KEY,
+    appName: import.meta.env.VITE_APP_NAME,
+  };
+  if (!hostInfo.clientId || !hostInfo.appName) {
+    status.textContent = "Set VITE_API_KEY and VITE_APP_NAME in src/.env.";
+    return;
+  }
+
+  await import("https://cc-embed.adobe.com/sdk/v4/CCEverywhere.js");
+  const sdk = await initializeClientAuth(window.CCEverywhere, hostInfo);
+
+  // ... rest of the file
+```
+
+#### initialize-client-auth.js
+
+```js-data-line="1,8-9"
 import { clientAuthProvider } from "./client-auth-provider.js";
 
 export function initializeClientAuth(CCEverywhere, hostInfo) {
@@ -293,6 +331,10 @@ After initialization, `src/main.js` calls `bindTextToImage()` to wire up the but
 Trace the highlighted lines from the opt-in flag to the launch call:
 
 &lt;!-- atlas-snippet: launch-text-to-image --&gt;
+
+<CodeBlock slots="heading, code" repeat="1"/>
+
+#### launch-text-to-image.js
 
 ```js-data-line="6,43"
 export function bindTextToImage(button, sdk, preview, onError) {
@@ -345,20 +387,30 @@ export function bindTextToImage(button, sdk, preview, onError) {
 }
 ```
 
-<InlineAlert slots="text" variant="warning"/>
+<InlineAlert slots="header, text" variant="warning"/>
+
+#### Notes on Client Authentication
 
 In order for the client authentication provider to function correctly, **you need both pieces.** Registering the provider alone doesn't opt Generate Image in: without the flag, the SDK doesn't start the refresh loop for this launch. If you set the flag but don't register a provider, the SDK reports `CLIENT_AUTH_PROVIDER_ERROR` when it tries to fetch the details, not during `initialize()`.
 
 ## 6. Run the app and confirm the token request
 
 1. If the servers from step 1 aren't running, make sure ports `5555` and `3000` are free, then run `npm run dev` from the sample directory. The command starts both the Vite app and the Node.js token server. In the terminal, look for the Vite URL and the token server's listening message.
-2. Open the **Network** panel in your browser's developer tools, then load `https://localhost:5555`. The sample serves HTTPS with a local development certificate from `vite-plugin-mkcert`. On first run, your OS might prompt for your password to trust the local development certificate authority (CA). After that, your browser trusts `https://localhost:5555`.
+2. Open the **Security** panel in your browser's developer tools, then load `https://localhost:5555`. The sample serves HTTPS with a local development certificate from `vite-plugin-mkcert`. On first run, your OS might prompt for your password to trust the local development certificate authority (CA). After that, your browser trusts `https://localhost:5555`.
+
+   ![Developer Tools Security overview](./images/client-auth-provider--security.png)
+
 3. As the page loads, look for the SDK assets from the CDN. There's no `/api/token` request yet. When `initialize()` resolves, the page shows **Ready to open Generate Image.** and enables the Spectrum **Generate Image** button.
-4. Click **Generate Image**. The module loads, then your provider sends a same-origin `GET /api/token` request. Check the status without copying the response body, which contains an access token.
+
+   ![Ready to open Generate Image](./images/client-auth-provider--ready.png)
+
+4. Click **Generate Image**. The module loads, then your provider sends a same-origin `GET /api/token` request. You can observe it in the developer tools: open the **Network** tab, select the **Fetch/XHR** filter, and enter `/api/token`, in the filter field; inspect the Headers to verify the details.
 
 <InlineAlert slots="text" variant="success" />
 
 You should see HTTP `200` for `/api/token` after launch. This confirms your provider reached the token server. It doesn't verify hosted sign-in behavior, image generation, export, token consumption, or credit metering.
+
+![Token request status](./images/client-auth-provider--api-token.png)
 
 If you leave the module open, you can also watch for the scheduled refresh. When the four-minute cap sets the reported expiry, the sample settings put the next scheduled `GET /api/token` roughly three and a half minutes after the first IMS exchange starts. That's the sample's cap minus the SDK's roughly 30-second lead time, not a fixed interval.
 
@@ -368,10 +420,10 @@ If the browser reports a `frame-ancestors` violation, confirm you're using `http
 
 ## Secure your token endpoint
 
-Keep the client secret on your server. The client access token reaches the browser, so treat it as exposed. Keep the token's actual lifetime short; see the five-minute token guidance in [step 2](#2-exchange-and-cache-the-ims-token-on-your-server).
+Make sure to keep the client secret on your server! The client access token reaches the browser, so treat it as exposed—that's why the token's actual [lifetime is short](#2-exchange-and-cache-the-ims-token-on-your-server).
 
-In production, serve the token endpoint over HTTPS and protect it with your app's own authentication and authorization. Only users who are signed in to your app and using your embedded experience should be able to get tokens. For the sake of this tutorial, the local demo endpoint doesn't perform these user checks.
+In production, serve the token endpoint over HTTPS and protect it with your app's own authentication and authorization. Only users who are signed in to your app and using your embedded experience should be able to get tokens; for the sake of this tutorial, the local demo endpoint doesn't perform these user checks.
 
 ## Next steps
 
-You've connected the token server, the browser provider, and the Generate Image launch. Create a stable UUID with no personal information for each user, store it with their user record, and return the same UUID across sessions and token refreshes. The SDK checks the format; your integration keeps the identifier stable.
+Congratulations! You've connected the token server, the browser provider, and the Embed SDK module launch. Now you can improve your integration by creating a stable UUID with no personal information for each user, store it with their user record, and return the same UUID across sessions and token refreshes.
