@@ -1,0 +1,72 @@
+# changelog-settings.yml
+# Manually maintained metadata for the Adobe Express Embed SDK changelog.
+# Keep year, month, and version options synchronized with releases.yml.
+# Add only options that have matching release data; remove stale options.
+
+page:
+  title: "Changelog"
+  description: "Release notes for the Adobe Express Embed SDK, with the newest release first."
+
+kinds:
+  sdk: "SDK release"
+  docs: "Docs update"
+  maintenance: "Maintenance"
+
+archive:
+  enabled: true
+  label: "Older releases"
+  description: "Previously released versions"
+
+  groups:
+    - id: "pre-2024"
+      label: "SDK v1–v3"
+      applies_to:
+        before_year: 2024
+      hint: "Releases before v4 aren't tagged by module or type."
+
+filters:
+  - id: module
+    label: "Module"
+    allLabel: "All modules"
+    options:
+      - id: editor
+        label: "Full Editor"
+      - id: ede
+        label: "Embedded Design Editor"
+      - id: templates
+        label: "Template Browser"
+      - id: generate
+        label: "Generate Image"
+      - id: editimage
+        label: "Edit Image"
+      - id: viewer
+        label: "Design Viewer"
+      - id: qa
+        label: "Quick Actions"
+      - id: auth
+        label: "Authentication"
+      - id: export
+        label: "Export & publish"
+      - id: core
+        label: "SDK core & config"
+
+  - id: type
+    label: "Type of change"
+    control: pills
+    allLabel: "All types"
+    field: type
+    options:
+      - id: breaking
+        label: "Breaking"
+      - id: removed
+        label: "Removed"
+      - id: deprecated
+        label: "Deprecated"
+      - id: new
+        label: "New"
+      - id: improved
+        label: "Improved"
+      - id: fixed
+        label: "Fixed"
+      - id: docs
+        label: "Docs"
